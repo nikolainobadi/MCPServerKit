@@ -1,6 +1,6 @@
 {
   "enabledPlugins": {
     "nn-testing@nn-private-skills-marketplace": true,
-    "MCPServerKit@nn-swift-skills": true
+    "mcp-server-kit@nn-skills-marketplace": true
   }
 }
