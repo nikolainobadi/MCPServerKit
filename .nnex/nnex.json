@@ -7,7 +7,7 @@
       ],
       "name" : "MCPServerKit",
       "path" : ".",
-      "skill" : "Skills/MCPServerKit",
+      "skill" : "Skills/mcp-server-kit",
       "targetType" : "library"
     }
   ]

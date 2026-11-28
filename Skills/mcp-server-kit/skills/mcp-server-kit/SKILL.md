@@ -1,5 +1,5 @@
 ---
-name: MCPServerKit
+name: mcp-server-kit
 description: MCPServerKit Swift API reference for building MCP servers. USE WHEN using MCPServerKit, LocalMCPServer, FeatureModule, FeatureCapability, MCPToolDescriptor, ToolHandler, ToolHandlerHelpers, Schema, SchemaDerivable, ToolError, ToolErrorConvertible, MCPResourceDescriptor, ResourceModule, MCPPromptDescriptor, PromptModule, OR looking up a signature, schema, annotation, or error API while writing a Swift MCP server. Not for how a server is structured or for adding a server, feature, or capability: the nn-mcp-architecture skill owns those.
 user-invocable: true
 ---
