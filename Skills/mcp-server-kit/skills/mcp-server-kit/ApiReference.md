@@ -77,7 +77,6 @@ The labeled 0.12 forms, such as `.text(text:annotations:_meta:)`, are unavailabl
 
 ```swift
 Tool.Content.text(_ text: String, annotations: Annotations? = nil, meta: Metadata? = nil)                    // tool results
-Resource.Content.text(_ content: String, uri: String, mimeType: String? = nil, meta: Metadata? = nil)        // resource reads
 Prompt.Message.user(.text("..."))                                                                            // prompt messages
 GetPrompt.Result(messages: [Prompt.Message], description: String? = nil, meta: Metadata? = nil)              // prompt results
 Prompt.Argument(name: String, title: String? = nil, description: String? = nil, isRequired: Bool = false)    // prompt arguments
@@ -148,20 +147,33 @@ public protocol MCPResourceDescriptor: CaseIterable, Sendable {
 }
 ```
 
-Default implementations: `resource` property, `toolResultContent` property, `init?(uri:)` lookup. `toolResultContent` embeds a resource with empty text, the URI, and MIME type; it does not load the resource's content. Use the registered `ResourceModule` to serve content for that URI.
+Default implementations: `toolResultContent` property, `init?(uri:)` lookup. `toolResultContent` embeds a resource with empty text, the URI, and MIME type; it does not load the resource's content. Use the registered `ResourceModule` to serve content for that URI.
 
 ## ResourceModule
 
 ```swift
 public protocol ResourceModule: Sendable {
     associatedtype ResourceDescriptor: MCPResourceDescriptor
-    var resources: [Resource] { get }  // default: derived from ResourceDescriptor.allCases
-    func read(_ resource: ResourceDescriptor) -> [Resource.Content]
-    func readContent(for uri: String) -> [Resource.Content]  // default: resolves URI then calls read(_:)
+    func read(_ resource: ResourceDescriptor) -> [ResourceContent]
 }
 ```
 
-Only `read(_:)` needs implementation. The default `readContent(for:)` and `resolveResource(from:)` require a URI owned by the module and call `fatalError` for an unknown URI. For untrusted input, first use the failable descriptor `init?(uri:)` and then call `read(_:)`.
+`read(_:)` is the only method to implement. Every `ResourceDescriptor` case is registered as a resource, and the registrar routes each read by URI. To read by URI yourself, use the failable descriptor `init?(uri:)` and then call `read(_:)`.
+
+## ResourceContent
+
+```swift
+public struct ResourceContent: Sendable, Equatable {
+    public let uri: String
+    public let mimeType: String?
+    public var textValue: String? { get }  // nil for binary content
+
+    public static func text(_ text: String, uri: String, mimeType: String? = nil) -> ResourceContent
+    public static func binary(_ data: Data, uri: String, mimeType: String? = nil) -> ResourceContent
+}
+```
+
+Pass raw bytes to `binary`; they are base64-encoded when sent to the client.
 
 ## MCPPromptDescriptor
 

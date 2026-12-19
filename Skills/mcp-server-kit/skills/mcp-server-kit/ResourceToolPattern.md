@@ -116,7 +116,7 @@ import MCPServerKit
 struct {Name}ResourceModule: ResourceModule {
     typealias ResourceDescriptor = {Name}ResourceDescriptor
 
-    func read(_ resource: {Name}ResourceDescriptor) -> [Resource.Content] {
+    func read(_ resource: {Name}ResourceDescriptor) -> [ResourceContent] {
         switch resource {
         case .rules:
             return [.text({Name}Rules.content, uri: resource.uri, mimeType: resource.mimeType)]

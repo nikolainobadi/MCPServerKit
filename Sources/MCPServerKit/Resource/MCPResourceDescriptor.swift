@@ -23,11 +23,6 @@ public protocol MCPResourceDescriptor: CaseIterable, Sendable {
 
 // MARK: - Default Implementations
 public extension MCPResourceDescriptor {
-    /// Constructs an MCP `Resource` from this descriptor's metadata.
-    var resource: Resource {
-        return .init(name: name, uri: uri, description: description, mimeType: mimeType)
-    }
-    
     var toolResultContent: Tool.Content {
         return .resource(.text("", uri: uri, mimeType: mimeType))
     }
@@ -42,5 +37,13 @@ public extension MCPResourceDescriptor {
         }
         
         self = match
+    }
+}
+
+// MARK: - Registration
+extension MCPResourceDescriptor {
+    /// Constructs an MCP `Resource` from this descriptor's metadata.
+    var resource: Resource {
+        return .init(name: name, uri: uri, description: description, mimeType: mimeType)
     }
 }

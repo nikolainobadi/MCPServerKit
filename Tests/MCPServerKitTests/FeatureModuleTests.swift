@@ -81,7 +81,7 @@ extension FeatureModuleTests {
     }
 
     struct StubResourceModule: ResourceModule {
-        func read(_ resource: GuideResource) -> [Resource.Content] {
+        func read(_ resource: GuideResource) -> [ResourceContent] {
             return []
         }
     }

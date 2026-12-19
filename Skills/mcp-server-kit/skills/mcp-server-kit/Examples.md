@@ -134,7 +134,7 @@ extension GuideResourceDescriptor: MCPResourceDescriptor {
 struct GuideResourceModule: ResourceModule {
     typealias ResourceDescriptor = GuideResourceDescriptor
 
-    func read(_ resource: GuideResourceDescriptor) -> [Resource.Content] {
+    func read(_ resource: GuideResourceDescriptor) -> [ResourceContent] {
         switch resource {
         case .styleguide:
             return [.text("Use 4-space indentation...", uri: resource.uri, mimeType: resource.mimeType)]

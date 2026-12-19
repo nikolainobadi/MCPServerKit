@@ -24,7 +24,7 @@ enum ResourceRegistrar {
             guard let module = router[params.uri] else {
                 return ReadResource.Result(contents: [])
             }
-            return ReadResource.Result(contents: module.readContent(for: params.uri))
+            return ReadResource.Result(contents: module.readContent(for: params.uri).map(\.mcpContent))
         }
     }
 }
