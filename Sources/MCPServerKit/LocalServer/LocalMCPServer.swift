@@ -52,7 +52,7 @@ public extension LocalMCPServer {
         }
         
         let logger = Logger(label: name)
-        let transport = InitializeSanitizingTransport(base: StdioTransport(logger: logger), logger: logger)
+        let transport = StdioTransport(logger: logger)
         
         await ToolRegistrar.register(modules: features.flatMap(\.tools), on: server, logger: logger)
         await ResourceRegistrar.register(modules: features.flatMap(\.resources), on: server)

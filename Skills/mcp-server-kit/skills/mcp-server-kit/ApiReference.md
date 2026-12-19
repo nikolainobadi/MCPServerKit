@@ -11,7 +11,7 @@ public final class LocalMCPServer {
 
 `start()` serves over stdio and blocks until the process receives `SIGINT` or `SIGTERM`, then shuts down gracefully.
 
-For initial discovery, clients should request the tool, resource, and prompt lists after initialization; the server does not emit list-changed notifications on startup. Client `experimental` capabilities are removed from incoming `initialize` requests before SDK decoding, allowing object-valued experimental capabilities without a handshake decoding failure.
+For initial discovery, clients should request the tool, resource, and prompt lists after initialization; the server does not emit list-changed notifications on startup.
 
 ## FeatureModule
 
@@ -71,14 +71,16 @@ func encodePayload<T: Encodable>(_ payload: T, formatting: PayloadFormatting = .
 
 `decodeArguments` treats `nil` as an empty object and wraps decoding failures in `ToolArgumentError.decodingError`. It uses `Decodable`; it does not validate against `inputSchema`. Enforce constraints such as numeric bounds in your argument type or domain layer.
 
-## Content Constructors (swift-sdk 0.12)
+## Content Constructors (swift-sdk 1.0)
 
-The short forms are deprecated or removed in the MCP SDK; use these:
+The labeled 0.12 forms, such as `.text(text:annotations:_meta:)`, are unavailable in swift-sdk 1.0; use these:
 
 ```swift
-Tool.Content.text(text: String, annotations: Resource.Annotations?, _meta: Metadata?)   // tool results
-Resource.Content.text(_ content: String, uri: String, mimeType: String?)                // resource reads
-Prompt.Message.user(.text(text: String))                                              // prompt messages
+Tool.Content.text(_ text: String, annotations: Annotations? = nil, meta: Metadata? = nil)                    // tool results
+Resource.Content.text(_ content: String, uri: String, mimeType: String? = nil, meta: Metadata? = nil)        // resource reads
+Prompt.Message.user(.text("..."))                                                                            // prompt messages
+GetPrompt.Result(messages: [Prompt.Message], description: String? = nil, meta: Metadata? = nil)              // prompt results
+Prompt.Argument(name: String, title: String? = nil, description: String? = nil, isRequired: Bool = false)    // prompt arguments
 ```
 
 ## Schema API
@@ -186,7 +188,7 @@ public protocol PromptModule: Sendable {
 }
 ```
 
-Only `prompt(_:arguments:)` needs implementation. The default `getPrompt(name:arguments:)` and `resolvePrompt(from:)` require a name owned by the module and call `fatalError` for an unknown name. For untrusted input, first use the failable descriptor `init?(name:)`. Prompt arguments arrive as plain strings, matching the MCP SDK's `GetPrompt.Parameters`. Build messages with `.user(.text(text:))` / `.assistant(.text(text:))`.
+Only `prompt(_:arguments:)` needs implementation. The default `getPrompt(name:arguments:)` and `resolvePrompt(from:)` require a name owned by the module and call `fatalError` for an unknown name. For untrusted input, first use the failable descriptor `init?(name:)`. Prompt arguments arrive as plain strings, matching the MCP SDK's `GetPrompt.Parameters`. Build messages with `.user(.text("..."))` / `.assistant(.text("..."))`.
 
 ## Error Handling
 

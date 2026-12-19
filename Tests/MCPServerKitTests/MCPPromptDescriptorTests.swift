@@ -60,7 +60,7 @@ extension MCPPromptDescriptorTests {
         }
 
         var description: String { "Runs \(name)" }
-        var arguments: [Prompt.Argument] { [.init(name: "language", description: "Programming language", required: true)] }
+        var arguments: [Prompt.Argument] { [.init(name: "language", description: "Programming language", isRequired: true)] }
     }
 }
 

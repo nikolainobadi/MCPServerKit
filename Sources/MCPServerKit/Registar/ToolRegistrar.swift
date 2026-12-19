@@ -19,11 +19,11 @@ enum ToolRegistrar {
         let allTools = aggregateTools(from: modules)
         let router = buildRouter(from: modules)
 
-        await server.withMethodHandler(ListTools.self) { _ in
+        await server.setHandler(for: ListTools.self) { _, _ in
             return ListTools.Result(tools: allTools)
         }
 
-        await server.withMethodHandler(CallTool.self) { params in
+        await server.setHandler(for: CallTool.self) { params, _ in
             guard let module = router[params.name] else {
                 return unknownToolError(toolName: params.name)
             }
@@ -62,7 +62,7 @@ extension ToolRegistrar {
         )
         let text = (try? String(decoding: encoder.encode(payload), as: UTF8.self))
             ?? "{\"code\":\"tool.unknown\",\"message\":\"Unknown tool\"}"
-        return .init(content: [.text(text: text, annotations: nil, _meta: nil)], isError: true)
+        return .init(content: [.text(text)], isError: true)
     }
 
     static func errorResult(from error: ToolErrorConvertible, toolName: String) -> CallTool.Result {
@@ -71,7 +71,7 @@ extension ToolRegistrar {
         let payload = error.toErrorPayload(toolName: toolName)
         let text = (try? String(decoding: encoder.encode(payload), as: UTF8.self))
             ?? "{\"code\":\"internal.serialization\",\"message\":\"Failed to encode error payload\"}"
-        return .init(content: [.text(text: text, annotations: nil, _meta: nil)], isError: true)
+        return .init(content: [.text(text)], isError: true)
     }
 }
 

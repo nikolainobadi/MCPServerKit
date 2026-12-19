@@ -58,10 +58,10 @@ struct GreetingToolHandler: ToolHandler {
             let name = try requireString(arguments, key: "name")
             let formal = (try? requireBool(arguments, key: "formal")) ?? false
             let greeting = formal ? "Good day, \(name)." : "Hey \(name)!"
-            return .init(content: [.text(text: greeting, annotations: nil, _meta: nil)])
+            return .init(content: [.text(greeting)])
         case .farewell:
             let name = try requireString(arguments, key: "name")
-            return .init(content: [.text(text: "Goodbye, \(name)!", annotations: nil, _meta: nil)])
+            return .init(content: [.text("Goodbye, \(name)!")])
         }
     }
 }
@@ -168,7 +168,7 @@ extension ReviewPromptDescriptor: MCPPromptDescriptor {
     var arguments: [Prompt.Argument] {
         switch self {
         case .codeReview:
-            return [.init(name: "language", description: "Programming language", required: true)]
+            return [.init(name: "language", description: "Programming language", isRequired: true)]
         }
     }
 }
@@ -182,9 +182,9 @@ struct ReviewPromptModule: PromptModule {
         switch prompt {
         case .codeReview:
             let language = arguments?["language"] ?? "Swift"
-            return .init(description: "Code review prompt", messages: [
-                .user(.text(text: "Review this \(language) code for best practices."))
-            ])
+            return .init(messages: [
+                .user(.text("Review this \(language) code for best practices."))
+            ], description: "Code review prompt")
         }
     }
 }

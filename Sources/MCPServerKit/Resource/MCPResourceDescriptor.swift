@@ -29,7 +29,7 @@ public extension MCPResourceDescriptor {
     }
     
     var toolResultContent: Tool.Content {
-        return .resource(resource: .text("", uri: uri, mimeType: mimeType))
+        return .resource(.text("", uri: uri, mimeType: mimeType))
     }
 
     /// Initializes a descriptor by looking up a resource URI among all cases.

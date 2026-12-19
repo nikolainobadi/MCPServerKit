@@ -16,13 +16,13 @@ enum PromptRegistrar {
         let allPrompts = aggregatePrompts(from: modules)
         let router = buildRouter(from: modules)
 
-        await server.withMethodHandler(ListPrompts.self) { _ in
+        await server.setHandler(for: ListPrompts.self) { _, _ in
             return ListPrompts.Result(prompts: allPrompts)
         }
 
-        await server.withMethodHandler(GetPrompt.self) { params in
+        await server.setHandler(for: GetPrompt.self) { params, _ in
             guard let module = router[params.name] else {
-                return GetPrompt.Result(description: nil, messages: [])
+                return GetPrompt.Result(messages: [], description: nil)
             }
             
             return module.getPrompt(name: params.name, arguments: params.arguments)

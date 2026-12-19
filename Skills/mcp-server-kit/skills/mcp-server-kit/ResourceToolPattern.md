@@ -62,7 +62,7 @@ extension {Name}ToolHandler: ToolHandler {
         switch descriptor {
         case .{toolCase}:
             let result = try provider.provide{Name}()
-            return .init(content: [.text(text: result, annotations: nil, _meta: nil)])
+            return .init(content: [.text(result)])
         }
     }
 }

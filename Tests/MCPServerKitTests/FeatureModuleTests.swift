@@ -47,7 +47,7 @@ extension FeatureModuleTests {
         var name: String { "read_item" }
         var description: String? { nil }
         var inputSchema: Value { .object([:]) }
-        var annotations: Tool.Annotations { nil }
+        var annotations: Tool.Annotations { .init() }
     }
 
     enum WriteDescriptor: CaseIterable, MCPToolDescriptor {
@@ -56,7 +56,7 @@ extension FeatureModuleTests {
         var name: String { "write_item" }
         var description: String? { nil }
         var inputSchema: Value { .object([:]) }
-        var annotations: Tool.Annotations { nil }
+        var annotations: Tool.Annotations { .init() }
     }
 
     struct StubReadHandler: ToolHandler {
@@ -96,7 +96,7 @@ extension FeatureModuleTests {
 
     struct StubPromptModule: PromptModule {
         func prompt(_ prompt: ReviewPrompt, arguments: [String: String]?) -> GetPrompt.Result {
-            return .init(description: nil, messages: [])
+            return .init(messages: [], description: nil)
         }
     }
 }

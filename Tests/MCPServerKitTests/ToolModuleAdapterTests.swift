@@ -65,7 +65,7 @@ extension ToolModuleAdapterTests {
 
         var description: String? { nil }
         var inputSchema: Value { .object([:]) }
-        var annotations: Tool.Annotations { nil }
+        var annotations: Tool.Annotations { .init() }
     }
 
     final class MockDelegate: ToolHandler, @unchecked Sendable {
@@ -73,7 +73,7 @@ extension ToolModuleAdapterTests {
 
         struct StubError: Error { }
 
-        static let result = CallTool.Result(content: [.text(text: "done", annotations: nil, _meta: nil)], isError: false)
+        static let result = CallTool.Result(content: [.text("done")], isError: false)
 
         private let shouldThrow: Bool
         private(set) var receivedDescriptor: StubToolDescriptor?

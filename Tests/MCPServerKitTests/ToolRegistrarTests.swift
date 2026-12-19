@@ -259,7 +259,7 @@ private extension ToolRegistrarTests {
         )
         await makeSUT().register(modules: [module], on: server, logger: silentLogger())
 
-        let (client, serverTransport) = await InMemoryTransport.createConnectedPair(logger: silentLogger())
+        let (client, serverTransport) = InMemoryTransport.makePair(logger: silentLogger())
         try await client.connect()
         try await server.start(transport: serverTransport)
 
