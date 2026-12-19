@@ -1,5 +1,7 @@
 # MCPServerKit Examples
 
+Use `import MCPServerKit` in each Swift file that uses these APIs.
+
 ## Tool Descriptor + Handler
 
 ```swift
@@ -65,6 +67,16 @@ struct GreetingToolHandler: ToolHandler {
         }
     }
 }
+```
+
+## Calling a Handler Directly
+
+In an async throwing test, construct the arguments and call the handler from the preceding example.
+
+```swift
+let arguments = try ToolArguments(encoding: ["name": "Ada"])
+let result = try await GreetingToolHandler().handle(.greet, arguments: arguments)
+// result.content.first?.textValue == "Hey Ada!"
 ```
 
 ## SchemaDerivable Arguments

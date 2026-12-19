@@ -27,16 +27,19 @@ LocalMCPServer                  // wiring + stdio transport + ServiceLifecycle s
 ```
 
 - `ToolRegistrar` / `ResourceRegistrar` / `PromptRegistrar` (internal) register one list handler and one call/read/get handler each, routing by name or URI. Duplicate names/URIs are a `preconditionFailure`.
-- `MCPLifecycleService` starts the server and waits for completion without sending tool, resource, or prompt list-change notifications on startup; graceful shutdown stops the server.
+- `LocalMCPServer` uses the SDK's `StdioTransport` directly. `InitializeHandshakeTests.swift` covers initialization with object-valued client capabilities.
+- `MCPLifecycleService` starts the server and calls `waitUntilFinished()` without sending tool, resource, or prompt list-change notifications on startup. Graceful shutdown stops the server.
 - Errors escaping a tool should conform to `ToolErrorConvertible`. `CancellationError` and `MCPError` are rethrown to the SDK; anything else is logged and returned as an `isError` result with code `internal.unhandled`. `ToolError` gives domain-prefixed snake_case codes.
 - **Public signatures never use swift-sdk types**, so consumers only `import MCPServerKit` and an SDK upgrade stays an internal change. Every file in `Sources/` that needs the SDK uses `internal import MCP`, which makes the compiler reject SDK types in public signatures. Never use a plain or `@_exported` import of `MCP` there.
+- `FeatureCapability` wraps its `ToolHandler` in an internal `ToolModule`. Handlers accept `ToolArguments` and return `ToolResult`. The descriptor's `Schema` is advertised to clients. Handlers are responsible for validating inputs and can use typed accessors or `decode(_:)` to read them.
+- `ResourceModule.read(_:)` returns `[ResourceContent]`, and `PromptModule.prompt(_:arguments:)` returns `PromptResult`. Their registrars convert these results to SDK responses.
 - `Conversion/` holds the internal, one-way conversions from the kit's types to SDK types, one `<Type>+MCP.swift` file per type. Besides those, only registrars, descriptor and module internals, the `Schema` and `ToolArguments` internals, and `LocalServer/` touch SDK types.
 - `PublicAPITests.swift` uses the kit as a client does, with no `@testable` and no `import MCP`. Keep it that way; other tests may import `MCP` to check SDK values.
 
 ## Development Notes
 
 - Swift 6.0+, macOS 15+ (see Package.swift)
-- Depends on `swift-sdk` (MCP) and `swift-service-lifecycle`
+- Depends on `swift-sdk` (MCP) 1.0.0 or later in the 1.x series and `swift-service-lifecycle`
 
 ## Claude Code Skill
 
@@ -49,6 +52,6 @@ The API reference skill for this package lives here, in `Skills/mcp-server-kit/`
 
 ## Releasing
 
-The `nn-swift-skills` entry for this skill is pinned to a release tag (`ref`), not to a branch. **Skill changes reach users when a release is tagged, not when they merge.** A doc fix merged to `main` is invisible until the next tag.
+The `mcp-server-kit` entry in `nn-skills-marketplace` is pinned to a release tag (`ref`). **Skill changes reach users when a release is tagged.** A doc fix merged to `main` is invisible until the next tag.
 
-The marketplace ref bump is manual: this repository has no tag-triggered workflow to update the entry in `nikolainobadi/nn-swift-skills`. Update that entry's `ref` to the release tag so the marketplace serves the matching docs.
+Update the marketplace entry's `ref` manually to the release tag so the marketplace serves the matching docs. This repository has no tag-triggered workflow for that update.

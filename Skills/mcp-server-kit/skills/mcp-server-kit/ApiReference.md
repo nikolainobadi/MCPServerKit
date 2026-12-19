@@ -9,7 +9,7 @@ public final class LocalMCPServer {
 }
 ```
 
-`start()` serves over stdio and blocks until the process receives `SIGINT` or `SIGTERM`, then shuts down gracefully.
+`start()` serves over stdio and waits for the server to finish. It shuts down gracefully on `SIGINT` or `SIGTERM` and can throw errors from startup or while the server is running.
 
 For initial discovery, clients should request the tool, resource, and prompt lists after initialization; the server does not emit list-changed notifications on startup.
 
@@ -26,6 +26,9 @@ public struct FeatureModule {
 
 ```swift
 public struct FeatureCapability {
+    public let resources: [any ResourceModule]
+    public let prompts: [any PromptModule]
+
     public init<Handler: ToolHandler>(handler: Handler, resources: [any ResourceModule] = [], prompts: [any PromptModule] = [])
 }
 ```
@@ -88,7 +91,7 @@ public struct ToolArguments: Sendable {
 }
 ```
 
-The `require` methods throw `ToolArgumentError.missingOrInvalid` when the argument is absent or has the wrong type. The `optional` methods return `nil` in both cases; use `contains`, which is true even for an explicit null, to tell them apart. `optionalInt` accepts whole numbers sent as decimals, such as `3.0`, and returns `nil` for numbers that don't fit in `Int`.
+The `require` methods throw `ToolArgumentError.missingOrInvalid` when the argument is absent or has the wrong type. The `optional` methods return `nil` in both cases. Use `contains` to distinguish an omitted argument from a supplied value, including explicit null. `optionalInt` accepts whole numbers sent as decimals, such as `3.0`, and returns `nil` for numbers that don't fit in `Int`.
 
 `decode` wraps decoding failures in `ToolArgumentError.decodingError`. It uses `Decodable`; it does not validate against `inputSchema`. Enforce constraints such as numeric bounds in your argument type or domain layer.
 
@@ -330,7 +333,7 @@ Through the server registrars, an unknown tool returns `isError: true` with code
 
 ### Changed signatures
 
-| 0.1 | Now |
+| 0.1 | 1.0 |
 |-----|-----|
 | `MCPToolDescriptor.inputSchema: Value` | `inputSchema: Schema` |
 | `MCPToolDescriptor.annotations: Tool.Annotations` | `annotations: ToolAnnotations` |
@@ -342,11 +345,20 @@ Through the server registrars, an unknown tool returns `isError: true` with code
 | `MCPPromptDescriptor.arguments: [Prompt.Argument]` | `arguments: [PromptArgument]` |
 | `PromptModule.prompt(_:arguments:) -> GetPrompt.Result` | `prompt(_:arguments:) -> PromptResult` |
 
+### Content constructors
+
+| 0.1 | 1.0 |
+|-----|-----|
+| `CallTool.Result(content: [.text(text: message, annotations: nil, _meta: nil)])` | `ToolResult.text(message)` |
+| `Tool.Content.resource(resource: content)` | `ToolResult.Content.resource(content)` with a `ResourceContent` value |
+| `Resource.Content.text(text, uri: uri, mimeType: mimeType)` | `ResourceContent.text(text, uri: uri, mimeType: mimeType)` |
+| `Prompt.Message.user(.text(text: message))` | `PromptMessage.user(message)` |
+
 ### Argument helpers
 
 These moved from `ToolHandlerHelpers` to `ToolArguments`. `encodePayload(_:formatting:)` is unchanged.
 
-| 0.1 | Now |
+| 0.1 | 1.0 |
 |-----|-----|
 | `requireString(arguments, key: "name")` | `arguments.requireString("name")` |
 | `optionalString(arguments, key: "name")` | `arguments.optionalString("name")` |
@@ -357,7 +369,7 @@ These moved from `ToolHandlerHelpers` to `ToolArguments`. `encodePayload(_:forma
 
 ### Removed from the public API
 
-| 0.1 | Now |
+| 0.1 | 1.0 |
 |-----|-----|
 | `FeatureCapability.tool`, `ToolModule` | Internal. Implement `ToolHandler` and pass it to `FeatureCapability`. |
 | `MCPResourceDescriptor.resource`, `ResourceModule.resources` | Internal. Use the descriptor's own properties and `allCases`. |

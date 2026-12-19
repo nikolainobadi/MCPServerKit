@@ -13,7 +13,7 @@ This skill is the API reference. How a server is laid out, where each type lives
 ## Dependency
 
 ```swift
-.package(url: "https://github.com/nikolainobadi/MCPServerKit.git", from: "0.1.1")
+.package(url: "https://github.com/nikolainobadi/MCPServerKit.git", from: "1.0.0")
 ```
 
 **Requirements:** Swift 6.0+, macOS 15+

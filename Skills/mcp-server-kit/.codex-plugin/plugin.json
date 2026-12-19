@@ -1,0 +1,13 @@
+{
+  "author" : {
+    "name" : "Nikolai Nobadi"
+  },
+  "description" : "MCPServerKit Swift API reference for building MCP servers: LocalMCPServer, feature modules and capabilities, tool descriptors and handlers, schemas, tool errors, resources, and prompts. Server structure and scaffolding belong to nn-mcp-architecture.",
+  "interface" : {
+    "category" : "Productivity",
+    "displayName" : "mcp-server-kit"
+  },
+  "name" : "mcp-server-kit",
+  "skills" : "./skills/",
+  "version" : "1.0.0"
+}
