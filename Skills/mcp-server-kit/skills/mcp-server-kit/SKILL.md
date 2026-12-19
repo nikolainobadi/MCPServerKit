@@ -1,6 +1,6 @@
 ---
 name: mcp-server-kit
-description: MCPServerKit Swift API reference for building MCP servers. USE WHEN using MCPServerKit, LocalMCPServer, FeatureModule, FeatureCapability, MCPToolDescriptor, ToolHandler, ToolHandlerHelpers, ToolArguments, ToolResult, ToolAnnotations, Schema, SchemaDerivable, ToolError, ToolErrorConvertible, MCPResourceDescriptor, ResourceModule, ResourceContent, MCPPromptDescriptor, PromptModule, PromptArgument, PromptMessage, PromptResult, OR migrating a server from MCPServerKit 0.1, OR looking up a signature, schema, annotation, or error API while writing a Swift MCP server. Not for how a server is structured or for adding a server, feature, or capability: the nn-mcp-architecture skill owns those.
+description: MCPServerKit Swift API reference for building MCP servers. USE WHEN using MCPServerKit, LocalMCPServer, FeatureModule, FeatureCapability, MCPToolDescriptor, ToolHandler, ToolHandlerHelpers, ToolArguments, ToolResult, ToolAnnotations, Schema, SchemaDerivable, ToolError, ToolErrorConvertible, MCPResourceDescriptor, ResourceModule, ResourceContent, MCPPromptDescriptor, PromptModule, PromptArgument, PromptMessage, PromptResult, OR migrating a server from MCPServerKit 0.1, OR looking up a signature, schema, annotation, or error API while writing a Swift MCP server. Not for deciding how a server is structured.
 user-invocable: true
 ---
 
@@ -8,7 +8,7 @@ user-invocable: true
 
 Swift framework for building MCP servers. Built on top of the [swift-sdk](https://github.com/modelcontextprotocol/swift-sdk) MCP package.
 
-This skill is the API reference. How a server is laid out, where each type lives, and how servers, features, and capabilities are created belong to the **nn-mcp-architecture** skill, which generates them with `nnscaffold`. If that skill is not loaded and the request is to create or extend a server, install it with `claude plugin install nn-mcp-architecture@nn-swift-skills`, then continue there.
+This skill is the API reference. It does not cover how to lay out a server or organize its features.
 
 ## Dependency
 
@@ -76,6 +76,5 @@ All descriptor enums must be `CaseIterable` and `Sendable`.
 - "How do I conform to ToolHandler?" → Load `Examples.md`
 - "Define tool input schema" → Load `ApiReference.md` for Schema API
 - "Handle errors from tools" → Load `ApiReference.md` for ToolError protocol
-- "Add a tool that serves a resource" → Load `ResourceToolPattern.md`, after nn-mcp-architecture has settled where it goes
+- "Add a tool that serves a resource" → Load `ResourceToolPattern.md`
 - "Update my server from MCPServerKit 0.1" → Load `ApiReference.md` for Migrating from 0.1
-- "Create a server" or "add a read tool" → nn-mcp-architecture
