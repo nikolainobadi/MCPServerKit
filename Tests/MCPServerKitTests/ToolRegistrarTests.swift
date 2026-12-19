@@ -1,6 +1,7 @@
 import Testing
 import Logging
 import Foundation
+import MCP
 @testable import MCPServerKit
 
 struct ToolRegistrarTests {
@@ -175,8 +176,8 @@ extension ToolRegistrarTests {
 
         var name: String { "stub_tool" }
         var description: String? { nil }
-        var inputSchema: Value { .object([:]) }
-        var annotations: Tool.Annotations { .init() }
+        var inputSchema: Schema { .object([:]) }
+        var annotations: ToolAnnotations { .init() }
     }
 
     struct MockToolModule: ToolModule {
@@ -259,7 +260,7 @@ private extension ToolRegistrarTests {
         )
         await makeSUT().register(modules: [module], on: server, logger: silentLogger())
 
-        let (client, serverTransport) = await InMemoryTransport.createConnectedPair(logger: silentLogger())
+        let (client, serverTransport) = InMemoryTransport.makePair(logger: silentLogger())
         try await client.connect()
         try await server.start(transport: serverTransport)
 

@@ -1,46 +1,31 @@
-import MCP
+internal import MCP
 
 /// A protocol representing a logical group of MCP resources.
 ///
-/// Conforming types declare the resources they own and provide content for those resources.
-/// Resource registration and routing are handled by `ResourceRegistrar`.
-///
-/// The associated `ResourceDescriptor` enum describes the resources this module owns.
-/// Default implementations derive the `resources` array and provide a `resolveResource` helper.
+/// Conforming types provide content for the resources described by their `ResourceDescriptor` enum.
+/// Every case of that enum is registered as a resource, and reads are routed to the module by URI.
 public protocol ResourceModule: Sendable {
     /// The enum type describing the resources owned by this module.
     associatedtype ResourceDescriptor: MCPResourceDescriptor
-
-    /// The resources owned by this module.
-    var resources: [Resource] { get }
 
     /// Returns the content for a resource.
     ///
     /// - Parameter resource: The resolved resource descriptor.
     /// - Returns: The content of the resource.
-    func read(_ resource: ResourceDescriptor) -> [Resource.Content]
-
-    /// Returns the content for a resource by URI.
-    ///
-    /// This method is only invoked when `ResourceRegistrar` has determined that
-    /// this module owns the requested resource based on declared resource URIs.
-    ///
-    /// - Parameter uri: The URI of the resource to read.
-    /// - Returns: The content of the resource.
-    func readContent(for uri: String) -> [Resource.Content]
+    func read(_ resource: ResourceDescriptor) -> [ResourceContent]
 }
 
-// MARK: - Default Implementations
-public extension ResourceModule {
-    /// The resources owned by this module, derived from `ResourceType.allCases`.
+// MARK: - Registration
+extension ResourceModule {
+    /// The resources owned by this module, derived from `ResourceDescriptor.allCases`.
     var resources: [Resource] {
         return ResourceDescriptor.allCases.map(\.resource)
     }
 
-    /// Resolves a resource URI to its corresponding `ResourceType` case.
+    /// Resolves a resource URI to its corresponding `ResourceDescriptor` case.
     ///
     /// - Parameter uri: The resource URI to resolve.
-    /// - Returns: The matching `ResourceType` case.
+    /// - Returns: The matching `ResourceDescriptor` case.
     ///
     /// - Precondition: `ResourceRegistrar` guarantees that this method is only called
     ///   with URIs owned by this module. A mismatch indicates a programmer error.
@@ -52,8 +37,11 @@ public extension ResourceModule {
         return resource
     }
 
-    /// Default implementation that resolves the URI and delegates to `read(_:)`.
-    func readContent(for uri: String) -> [Resource.Content] {
+    /// Resolves the URI and delegates to `read(_:)`.
+    ///
+    /// - Parameter uri: The URI of a resource owned by this module.
+    /// - Returns: The content of the resource.
+    func readContent(for uri: String) -> [ResourceContent] {
         let resource = resolveResource(from: uri)
         
         return read(resource)

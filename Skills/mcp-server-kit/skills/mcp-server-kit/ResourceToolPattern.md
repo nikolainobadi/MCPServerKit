@@ -26,14 +26,14 @@ extension {Name}ToolDescriptor: MCPToolDescriptor {
         }
     }
 
-    var inputSchema: Value {
+    var inputSchema: Schema {
         switch self {
         case .{toolCase}:
             return Schema.object([:])
         }
     }
 
-    var annotations: Tool.Annotations {
+    var annotations: ToolAnnotations {
         switch self {
         case .{toolCase}:
             return .init(title: "{Title}", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false)
@@ -58,11 +58,11 @@ struct {Name}ToolHandler {
 extension {Name}ToolHandler: ToolHandler {
     typealias Descriptor = {Name}ToolDescriptor
 
-    func handle(_ descriptor: Descriptor, arguments: [String: Value]?) async throws -> CallTool.Result {
+    func handle(_ descriptor: Descriptor, arguments: ToolArguments) async throws -> ToolResult {
         switch descriptor {
         case .{toolCase}:
             let result = try provider.provide{Name}()
-            return .init(content: [.text(text: result, annotations: nil, _meta: nil)])
+            return .text(result)
         }
     }
 }
@@ -116,7 +116,7 @@ import MCPServerKit
 struct {Name}ResourceModule: ResourceModule {
     typealias ResourceDescriptor = {Name}ResourceDescriptor
 
-    func read(_ resource: {Name}ResourceDescriptor) -> [Resource.Content] {
+    func read(_ resource: {Name}ResourceDescriptor) -> [ResourceContent] {
         switch resource {
         case .rules:
             return [.text({Name}Rules.content, uri: resource.uri, mimeType: resource.mimeType)]
@@ -145,7 +145,7 @@ protocol {Name}Provider: Sendable {
 }
 ```
 
-Errors thrown by the provider should conform to `ToolErrorConvertible`, so the provider's conformer translates dependency errors before they reach the handler; other errors get the generic code `internal.unhandled`, except `CancellationError` and `MCPError`, which propagate to the SDK. Preserve those exceptions when translating dependency errors (see `ApiReference.md`). Registering the resource module makes its content available at the descriptor URI; the text result above does not automatically include a resource reference.
+Errors thrown by the provider should conform to `ToolErrorConvertible`, so the provider's conformer translates dependency errors before they reach the handler; other errors get the generic code `internal.unhandled`, except `CancellationError`, which must propagate. Preserve it when translating dependency errors (see `ApiReference.md`). Registering the resource module makes its content available at the descriptor URI; the text result above does not automatically include a resource reference.
 
 ## Wiring
 

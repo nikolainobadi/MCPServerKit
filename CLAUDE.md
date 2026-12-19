@@ -29,8 +29,9 @@ LocalMCPServer                  // wiring + stdio transport + ServiceLifecycle s
 - `ToolRegistrar` / `ResourceRegistrar` / `PromptRegistrar` (internal) register one list handler and one call/read/get handler each, routing by name or URI. Duplicate names/URIs are a `preconditionFailure`.
 - `MCPLifecycleService` starts the server and waits for completion without sending tool, resource, or prompt list-change notifications on startup; graceful shutdown stops the server.
 - Errors escaping a tool should conform to `ToolErrorConvertible`. `CancellationError` and `MCPError` are rethrown to the SDK; anything else is logged and returned as an `isError` result with code `internal.unhandled`. `ToolError` gives domain-prefixed snake_case codes.
-- `InitializeSanitizingTransport` (internal) wraps `StdioTransport` and removes client `experimental` capabilities from `initialize`, because swift-sdk 0.12.1 can't decode object values. Delete it once a swift-sdk release includes [PR #276](https://github.com/modelcontextprotocol/swift-sdk/pull/276).
-- `Exports.swift` re-exports `MCP`, so consumers only `import MCPServerKit`.
+- **Public signatures never use swift-sdk types**, so consumers only `import MCPServerKit` and an SDK upgrade stays an internal change. Every file in `Sources/` that needs the SDK uses `internal import MCP`, which makes the compiler reject SDK types in public signatures. Never use a plain or `@_exported` import of `MCP` there.
+- `Conversion/` holds the internal, one-way conversions from the kit's types to SDK types, one `<Type>+MCP.swift` file per type. Besides those, only registrars, descriptor and module internals, the `Schema` and `ToolArguments` internals, and `LocalServer/` touch SDK types.
+- `PublicAPITests.swift` uses the kit as a client does, with no `@testable` and no `import MCP`. Keep it that way; other tests may import `MCP` to check SDK values.
 
 ## Development Notes
 

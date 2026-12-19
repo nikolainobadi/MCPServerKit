@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 /// A protocol representing enum-based MCP resource metadata.
 ///
@@ -23,13 +23,9 @@ public protocol MCPResourceDescriptor: CaseIterable, Sendable {
 
 // MARK: - Default Implementations
 public extension MCPResourceDescriptor {
-    /// Constructs an MCP `Resource` from this descriptor's metadata.
-    var resource: Resource {
-        return .init(name: name, uri: uri, description: description, mimeType: mimeType)
-    }
-    
-    var toolResultContent: Tool.Content {
-        return .resource(resource: .text("", uri: uri, mimeType: mimeType))
+    /// Tool result content that refers to this resource by URI and MIME type, with empty text.
+    var toolResultContent: ToolResult.Content {
+        return .resource(.text("", uri: uri, mimeType: mimeType))
     }
 
     /// Initializes a descriptor by looking up a resource URI among all cases.
@@ -42,5 +38,13 @@ public extension MCPResourceDescriptor {
         }
         
         self = match
+    }
+}
+
+// MARK: - Registration
+extension MCPResourceDescriptor {
+    /// Constructs an MCP `Resource` from this descriptor's metadata.
+    var resource: Resource {
+        return .init(name: name, uri: uri, description: description, mimeType: mimeType)
     }
 }

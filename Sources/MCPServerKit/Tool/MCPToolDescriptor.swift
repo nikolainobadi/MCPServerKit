@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 /// A protocol representing enum-based MCP tool metadata.
 ///
@@ -15,17 +15,17 @@ public protocol MCPToolDescriptor: CaseIterable, Sendable {
     var description: String? { get }
 
     /// The JSON schema describing the tool's input parameters.
-    var inputSchema: Value { get }
+    var inputSchema: Schema { get }
 
-    /// MCP tool annotations (hints about behavior).
-    var annotations: Tool.Annotations { get }
+    /// Hints about the tool's behavior.
+    var annotations: ToolAnnotations { get }
 }
 
 // MARK: - Default Implementations
 extension MCPToolDescriptor {
     /// Constructs an MCP `Tool` from this descriptor's metadata.
     var tool: Tool {
-        return .init(name: name, description: description, inputSchema: inputSchema, annotations: annotations)
+        return .init(name: name, description: description, inputSchema: inputSchema.value, annotations: annotations.mcpAnnotations)
     }
 
     /// Initializes a descriptor by looking up a tool name among all cases.

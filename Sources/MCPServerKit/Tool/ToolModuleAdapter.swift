@@ -1,10 +1,11 @@
-import MCP
+internal import MCP
 
 /// A concrete `ToolModule` that wraps a `ToolHandler`.
 ///
 /// This adapter owns all MCP routing concerns:
 /// - Resolves `params.name` to the handler's `Descriptor`
 /// - Delegates execution to the wrapped handler
+/// - Converts the handler's `ToolResult` to the SDK result
 /// - Enforces error boundaries at the MCP layer
 ///
 /// Clients implement `ToolHandler` for pure domain logic;
@@ -24,7 +25,7 @@ extension ToolModuleAdapter: ToolModule {
     func handle(_ params: CallTool.Parameters) async throws -> CallTool.Result {
         let descriptor = resolveDescriptor(from: params)
         
-        return try await handler.handle(descriptor, arguments: params.arguments)
+        return try await handler.handle(descriptor, arguments: .init(values: params.arguments)).mcpResult
     }
 }
 

@@ -46,8 +46,8 @@ extension FeatureModuleTests {
 
         var name: String { "read_item" }
         var description: String? { nil }
-        var inputSchema: Value { .object([:]) }
-        var annotations: Tool.Annotations { nil }
+        var inputSchema: Schema { .object([:]) }
+        var annotations: ToolAnnotations { .init() }
     }
 
     enum WriteDescriptor: CaseIterable, MCPToolDescriptor {
@@ -55,18 +55,18 @@ extension FeatureModuleTests {
 
         var name: String { "write_item" }
         var description: String? { nil }
-        var inputSchema: Value { .object([:]) }
-        var annotations: Tool.Annotations { nil }
+        var inputSchema: Schema { .object([:]) }
+        var annotations: ToolAnnotations { .init() }
     }
 
     struct StubReadHandler: ToolHandler {
-        func handle(_ descriptor: ReadDescriptor, arguments: [String: Value]?) async throws -> CallTool.Result {
+        func handle(_ descriptor: ReadDescriptor, arguments: ToolArguments) async throws -> ToolResult {
             return .init(content: [], isError: false)
         }
     }
 
     struct StubWriteHandler: ToolHandler {
-        func handle(_ descriptor: WriteDescriptor, arguments: [String: Value]?) async throws -> CallTool.Result {
+        func handle(_ descriptor: WriteDescriptor, arguments: ToolArguments) async throws -> ToolResult {
             return .init(content: [], isError: false)
         }
     }
@@ -81,7 +81,7 @@ extension FeatureModuleTests {
     }
 
     struct StubResourceModule: ResourceModule {
-        func read(_ resource: GuideResource) -> [Resource.Content] {
+        func read(_ resource: GuideResource) -> [ResourceContent] {
             return []
         }
     }
@@ -91,12 +91,12 @@ extension FeatureModuleTests {
 
         var name: String { "review_item" }
         var description: String { "Review" }
-        var arguments: [Prompt.Argument] { [] }
+        var arguments: [PromptArgument] { [] }
     }
 
     struct StubPromptModule: PromptModule {
-        func prompt(_ prompt: ReviewPrompt, arguments: [String: String]?) -> GetPrompt.Result {
-            return .init(description: nil, messages: [])
+        func prompt(_ prompt: ReviewPrompt, arguments: [String: String]?) -> PromptResult {
+            return .init(messages: [], description: nil)
         }
     }
 }

@@ -1,7 +1,5 @@
-import MCP
-
 public protocol SchemaDerivable {
-    static func schema() -> Value
+    static func schema() -> Schema
 }
 
 public protocol SchemaObjectDerivable {

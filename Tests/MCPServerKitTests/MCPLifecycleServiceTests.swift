@@ -1,6 +1,7 @@
 import Testing
 import Logging
 import Foundation
+import MCP
 @testable import MCPServerKit
 
 struct MCPLifecycleServiceTests {
@@ -34,7 +35,7 @@ extension MCPLifecycleServiceTests {
 
         func disconnect() async { }
 
-        func send(_ data: Data) async throws {
+        func send(_ data: Data, options: TransportSendOptions) async throws {
             sentMessages.append(data)
             firstSend.continuation.finish()
         }

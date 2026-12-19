@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 import ServiceLifecycle
 
 struct MCPLifecycleService: Service {
@@ -8,7 +8,7 @@ struct MCPLifecycleService: Service {
     func run() async throws {
         try await withGracefulShutdownHandler {
             try await server.start(transport: transport)
-            await server.waitUntilCompleted()
+            try await server.waitUntilFinished()
         } onGracefulShutdown: {
             Task {
                 await server.stop()

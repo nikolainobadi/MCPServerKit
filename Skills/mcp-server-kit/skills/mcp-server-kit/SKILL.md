@@ -1,6 +1,6 @@
 ---
 name: mcp-server-kit
-description: MCPServerKit Swift API reference for building MCP servers. USE WHEN using MCPServerKit, LocalMCPServer, FeatureModule, FeatureCapability, MCPToolDescriptor, ToolHandler, ToolHandlerHelpers, Schema, SchemaDerivable, ToolError, ToolErrorConvertible, MCPResourceDescriptor, ResourceModule, MCPPromptDescriptor, PromptModule, OR looking up a signature, schema, annotation, or error API while writing a Swift MCP server. Not for how a server is structured or for adding a server, feature, or capability: the nn-mcp-architecture skill owns those.
+description: MCPServerKit Swift API reference for building MCP servers. USE WHEN using MCPServerKit, LocalMCPServer, FeatureModule, FeatureCapability, MCPToolDescriptor, ToolHandler, ToolHandlerHelpers, ToolArguments, ToolResult, ToolAnnotations, Schema, SchemaDerivable, ToolError, ToolErrorConvertible, MCPResourceDescriptor, ResourceModule, ResourceContent, MCPPromptDescriptor, PromptModule, PromptArgument, PromptMessage, PromptResult, OR migrating a server from MCPServerKit 0.1, OR looking up a signature, schema, annotation, or error API while writing a Swift MCP server. Not for how a server is structured or for adding a server, feature, or capability: the nn-mcp-architecture skill owns those.
 user-invocable: true
 ---
 
@@ -18,7 +18,7 @@ This skill is the API reference. How a server is laid out, where each type lives
 
 **Requirements:** Swift 6.0+, macOS 15+
 
-`import MCPServerKit` re-exports the MCP SDK (`Value`, `Tool`, `CallTool`, `Resource`, `Prompt`, and so on), so no separate `import MCP` is needed.
+`import MCPServerKit` is the only MCP import a server needs. The kit uses swift-sdk internally: its public API has no SDK types, and it does not re-export the SDK.
 
 ## Architecture
 
@@ -48,16 +48,16 @@ All descriptor enums must be `CaseIterable` and `Sendable`.
 
 - One descriptor enum per handler (don't share descriptors across handlers)
 - Use `Schema.object()` with `Schema.RequiredSchema` for tool inputSchema; use `Schema.object([:])` when there are no arguments
-- Use `ToolHandlerHelpers` methods for argument extraction (requireString, optionalString, etc.)
+- Read arguments with `ToolArguments` methods (`requireString`, `optionalString`, `decode`, etc.)
 - Keep tool names, resource URIs, and prompt names unique across all features; duplicates fail registration
-- Errors escaping tool boundaries should conform to `ToolErrorConvertible`; translate dependency errors before they escape, so clients receive domain-specific codes instead of `internal.unhandled`. Let `CancellationError` and `MCPError` propagate to the SDK (see `ApiReference.md`)
+- Errors escaping tool boundaries should conform to `ToolErrorConvertible`; translate dependency errors before they escape, so clients receive domain-specific codes instead of `internal.unhandled`. Let `CancellationError` propagate (see `ApiReference.md`)
 - `ToolError` protocol provides declarative, domain-prefixed error codes
 
 ## Context Files
 
 | File | Purpose | Load When |
 |------|---------|-----------|
-| `ApiReference.md` | Protocol signatures, Schema API, error handling | Writing any descriptor, handler, schema, module, or error |
+| `ApiReference.md` | Protocol signatures, Schema API, error handling, migrating from 0.1 | Writing any descriptor, handler, schema, module, or error, or updating a 0.1 server |
 | `Examples.md` | Short examples of each API | Seeing how a protocol is conformed to |
 | `ResourceToolPattern.md` | Tool paired with a resource module | Writing a capability backed by an MCP resource |
 
@@ -77,4 +77,5 @@ All descriptor enums must be `CaseIterable` and `Sendable`.
 - "Define tool input schema" → Load `ApiReference.md` for Schema API
 - "Handle errors from tools" → Load `ApiReference.md` for ToolError protocol
 - "Add a tool that serves a resource" → Load `ResourceToolPattern.md`, after nn-mcp-architecture has settled where it goes
+- "Update my server from MCPServerKit 0.1" → Load `ApiReference.md` for Migrating from 0.1
 - "Create a server" or "add a read tool" → nn-mcp-architecture

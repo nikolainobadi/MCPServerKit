@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 /// Central registrar responsible for MCP resource wiring.
 ///
@@ -16,15 +16,15 @@ enum ResourceRegistrar {
         let allResources = aggregateResources(from: modules)
         let router = buildRouter(from: modules)
 
-        await server.withMethodHandler(ListResources.self) { _ in
+        await server.setHandler(for: ListResources.self) { _, _ in
             return ListResources.Result(resources: allResources)
         }
 
-        await server.withMethodHandler(ReadResource.self) { params in
+        await server.setHandler(for: ReadResource.self) { params, _ in
             guard let module = router[params.uri] else {
                 return ReadResource.Result(contents: [])
             }
-            return ReadResource.Result(contents: module.readContent(for: params.uri))
+            return ReadResource.Result(contents: module.readContent(for: params.uri).map(\.mcpContent))
         }
     }
 }

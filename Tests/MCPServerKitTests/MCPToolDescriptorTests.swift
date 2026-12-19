@@ -1,4 +1,5 @@
 import Testing
+import MCP
 @testable import MCPServerKit
 
 struct MCPToolDescriptorTests {
@@ -38,14 +39,14 @@ extension MCPToolDescriptorTests {
     func `Built tool carries the descriptor input schema`() {
         let descriptor = makeSUT().greet
 
-        #expect(descriptor.tool.inputSchema == descriptor.inputSchema)
+        #expect(descriptor.tool.inputSchema == descriptor.inputSchema.value)
     }
 
     @Test
     func `Built tool carries the descriptor annotations`() {
         let descriptor = makeSUT().greet
 
-        #expect(descriptor.tool.annotations == descriptor.annotations)
+        #expect(descriptor.tool.annotations == descriptor.annotations.mcpAnnotations)
     }
 }
 
@@ -66,8 +67,8 @@ extension MCPToolDescriptorTests {
         }
 
         var description: String? { "Talks to \(name)" }
-        var inputSchema: Value { Schema.object(["name": .required(.string(description: nil, nullable: false))]) }
-        var annotations: Tool.Annotations { .init(title: name, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false) }
+        var inputSchema: Schema { .object(["name": .required(.string(description: nil, nullable: false))]) }
+        var annotations: ToolAnnotations { .init(title: name, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false) }
     }
 }
 

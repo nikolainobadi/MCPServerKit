@@ -1,4 +1,5 @@
 import Testing
+import MCP
 @testable import MCPServerKit
 
 struct MCPResourceDescriptorTests {
@@ -52,7 +53,7 @@ extension MCPResourceDescriptorTests {
     func `Tool result content embeds a reference to the resource`() {
         let descriptor = makeSUT().styleGuide
 
-        #expect(descriptor.toolResultContent == .resource(resource: .text("", uri: descriptor.uri, mimeType: descriptor.mimeType)))
+        #expect(descriptor.toolResultContent == .resource(.text("", uri: descriptor.uri, mimeType: descriptor.mimeType)))
     }
 }
 

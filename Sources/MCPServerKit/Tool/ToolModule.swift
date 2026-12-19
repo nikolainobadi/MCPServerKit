@@ -1,12 +1,12 @@
-import MCP
+internal import MCP
 
 /// A protocol representing a logical group of MCP tools.
 ///
-/// This protocol is an internal infrastructure concern. Client code should
-/// conform to `ToolHandler` instead and use `ToolModuleAdapter` for registration.
+/// This protocol is an internal infrastructure concern. Clients conform to `ToolHandler`,
+/// which `ToolModuleAdapter` wraps for registration.
 ///
 /// Tool registration and cross-tool routing are handled by `ToolRegistrar`.
-public protocol ToolModule: Sendable {
+protocol ToolModule: Sendable {
     /// The enum type describing the tools owned by this module.
     associatedtype ToolDescriptor: MCPToolDescriptor
 
@@ -26,7 +26,7 @@ public protocol ToolModule: Sendable {
 }
 
 // MARK: - Default Implementations
-public extension ToolModule {
+extension ToolModule {
     /// The tools owned by this module, derived from `Descriptor.allCases`.
     var tools: [Tool] {
         return ToolDescriptor.allCases.map(\.tool)

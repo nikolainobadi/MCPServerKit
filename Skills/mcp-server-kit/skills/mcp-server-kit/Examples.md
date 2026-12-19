@@ -23,7 +23,7 @@ extension GreetingToolDescriptor: MCPToolDescriptor {
         }
     }
 
-    var inputSchema: Value {
+    var inputSchema: Schema {
         switch self {
         case .greet:
             return Schema.object([
@@ -37,7 +37,7 @@ extension GreetingToolDescriptor: MCPToolDescriptor {
         }
     }
 
-    var annotations: Tool.Annotations {
+    var annotations: ToolAnnotations {
         switch self {
         case .greet:
             return .init(title: "Greet User", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false)
@@ -52,16 +52,16 @@ extension GreetingToolDescriptor: MCPToolDescriptor {
 struct GreetingToolHandler: ToolHandler {
     typealias Descriptor = GreetingToolDescriptor
 
-    func handle(_ descriptor: GreetingToolDescriptor, arguments: [String: Value]?) async throws -> CallTool.Result {
+    func handle(_ descriptor: GreetingToolDescriptor, arguments: ToolArguments) async throws -> ToolResult {
         switch descriptor {
         case .greet:
-            let name = try requireString(arguments, key: "name")
-            let formal = (try? requireBool(arguments, key: "formal")) ?? false
+            let name = try arguments.requireString("name")
+            let formal = (try? arguments.requireBool("formal")) ?? false
             let greeting = formal ? "Good day, \(name)." : "Hey \(name)!"
-            return .init(content: [.text(text: greeting, annotations: nil, _meta: nil)])
+            return .text(greeting)
         case .farewell:
-            let name = try requireString(arguments, key: "name")
-            return .init(content: [.text(text: "Goodbye, \(name)!", annotations: nil, _meta: nil)])
+            let name = try arguments.requireString("name")
+            return .text("Goodbye, \(name)!")
         }
     }
 }
@@ -75,7 +75,7 @@ struct AddItemArguments: Codable, SchemaDerivable {
     let count: Int
     let tags: [String]?
 
-    static func schema() -> Value {
+    static func schema() -> Schema {
         Schema.object([
             "title": .required(.string(description: "Item title")),
             "count": .required(.int(description: "Number of items", minimum: 1)),
@@ -85,7 +85,7 @@ struct AddItemArguments: Codable, SchemaDerivable {
 }
 
 // In descriptor:
-var inputSchema: Value {
+var inputSchema: Schema {
     switch self {
     case .addItem: return AddItemArguments.schema()
     }
@@ -93,7 +93,7 @@ var inputSchema: Value {
 
 // In handler:
 case .addItem:
-    let args = try decodeArguments(AddItemArguments.self, from: arguments)
+    let args = try arguments.decode(AddItemArguments.self)
 ```
 
 ## Resource
@@ -134,7 +134,7 @@ extension GuideResourceDescriptor: MCPResourceDescriptor {
 struct GuideResourceModule: ResourceModule {
     typealias ResourceDescriptor = GuideResourceDescriptor
 
-    func read(_ resource: GuideResourceDescriptor) -> [Resource.Content] {
+    func read(_ resource: GuideResourceDescriptor) -> [ResourceContent] {
         switch resource {
         case .styleguide:
             return [.text("Use 4-space indentation...", uri: resource.uri, mimeType: resource.mimeType)]
@@ -165,10 +165,10 @@ extension ReviewPromptDescriptor: MCPPromptDescriptor {
         }
     }
 
-    var arguments: [Prompt.Argument] {
+    var arguments: [PromptArgument] {
         switch self {
         case .codeReview:
-            return [.init(name: "language", description: "Programming language", required: true)]
+            return [.init(name: "language", description: "Programming language", isRequired: true)]
         }
     }
 }
@@ -178,13 +178,13 @@ extension ReviewPromptDescriptor: MCPPromptDescriptor {
 struct ReviewPromptModule: PromptModule {
     typealias PromptType = ReviewPromptDescriptor
 
-    func prompt(_ prompt: ReviewPromptDescriptor, arguments: [String: String]?) -> GetPrompt.Result {
+    func prompt(_ prompt: ReviewPromptDescriptor, arguments: [String: String]?) -> PromptResult {
         switch prompt {
         case .codeReview:
             let language = arguments?["language"] ?? "Swift"
-            return .init(description: "Code review prompt", messages: [
-                .user(.text(text: "Review this \(language) code for best practices."))
-            ])
+            return .init(messages: [
+                .user("Review this \(language) code for best practices.")
+            ], description: "Code review prompt")
         }
     }
 }

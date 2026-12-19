@@ -50,7 +50,7 @@ extension ResourceModuleTests {
     }
 
     struct StubResourceModule: ResourceModule {
-        func read(_ resource: StubResource) -> [Resource.Content] {
+        func read(_ resource: StubResource) -> [ResourceContent] {
             return [.text(resource.name, uri: resource.uri, mimeType: resource.mimeType)]
         }
     }
