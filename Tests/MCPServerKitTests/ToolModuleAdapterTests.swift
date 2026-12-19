@@ -29,12 +29,12 @@ struct ToolModuleAdapterTests {
     }
 
     @Test
-    func `Tool call returns the handler result unchanged`() async throws {
+    func `Tool call returns the converted handler result`() async throws {
         let sut = makeSUT(shouldThrow: false).sut
 
         let result = try await sut.handle(.init(name: "greet_user", arguments: nil))
 
-        #expect(result == MockDelegate.result)
+        #expect(result == .init(content: [.text("done")], isError: true))
     }
 
     @Test
@@ -73,7 +73,7 @@ extension ToolModuleAdapterTests {
 
         struct StubError: Error { }
 
-        static let result = CallTool.Result(content: [.text("done")], isError: false)
+        static let result = ToolResult(content: [.text("done")], isError: true)
 
         private let shouldThrow: Bool
         private(set) var receivedDescriptor: StubToolDescriptor?
@@ -83,7 +83,7 @@ extension ToolModuleAdapterTests {
             self.shouldThrow = shouldThrow
         }
 
-        func handle(_ descriptor: StubToolDescriptor, arguments: [String: Value]?) async throws -> CallTool.Result {
+        func handle(_ descriptor: StubToolDescriptor, arguments: [String: Value]?) async throws -> ToolResult {
             receivedDescriptor = descriptor
             receivedArguments = arguments ?? [:]
 

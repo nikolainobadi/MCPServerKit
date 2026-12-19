@@ -50,7 +50,7 @@ MCPServerKit builds the MCP `Tool` and resolves tool names from these cases inte
 ```swift
 public protocol ToolHandler: ToolHandlerHelpers {
     associatedtype Descriptor: MCPToolDescriptor
-    func handle(_ descriptor: Descriptor, arguments: [String: Value]?) async throws -> CallTool.Result
+    func handle(_ descriptor: Descriptor, arguments: [String: Value]?) async throws -> ToolResult
 }
 ```
 
@@ -71,13 +71,26 @@ func encodePayload<T: Encodable>(_ payload: T, formatting: PayloadFormatting = .
 
 `decodeArguments` treats `nil` as an empty object and wraps decoding failures in `ToolArgumentError.decodingError`. It uses `Decodable`; it does not validate against `inputSchema`. Enforce constraints such as numeric bounds in your argument type or domain layer.
 
-## Content Constructors (swift-sdk 1.0)
-
-The labeled 0.12 forms, such as `.text(text:annotations:_meta:)`, are unavailable in swift-sdk 1.0; use these:
+## ToolResult
 
 ```swift
-Tool.Content.text(_ text: String, annotations: Annotations? = nil, meta: Metadata? = nil)                    // tool results
+public struct ToolResult: Sendable, Equatable {
+    public let content: [Content]
+    public let isError: Bool
+
+    public init(content: [Content], isError: Bool = false)
+    public static func text(_ text: String) -> ToolResult  // one text, isError false
+
+    public struct Content: Sendable, Equatable {
+        public var textValue: String? { get }  // nil for an embedded resource
+
+        public static func text(_ text: String) -> Content
+        public static func resource(_ content: ResourceContent) -> Content
+    }
+}
 ```
+
+Return `.text(...)` from a handler for a single text, and use the initializer for several content items. To report a failure, throw a `ToolErrorConvertible` error instead of setting `isError` yourself, so the client receives an error code. In handler tests, check `result.content.first?.textValue`.
 
 ## Schema API
 
@@ -144,7 +157,7 @@ public protocol MCPResourceDescriptor: CaseIterable, Sendable {
 }
 ```
 
-Default implementations: `toolResultContent` property, `init?(uri:)` lookup. `toolResultContent` embeds a resource with empty text, the URI, and MIME type; it does not load the resource's content. Use the registered `ResourceModule` to serve content for that URI.
+Default implementations: `toolResultContent` property, `init?(uri:)` lookup. `toolResultContent` is a `ToolResult.Content` that embeds a resource with empty text, the URI, and MIME type; it does not load the resource's content. Use the registered `ResourceModule` to serve content for that URI.
 
 ## ResourceModule
 

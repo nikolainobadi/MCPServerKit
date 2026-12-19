@@ -20,5 +20,5 @@ public protocol ToolHandler: ToolHandlerHelpers {
     /// - Returns: The result of the tool execution.
     /// - Throws: A `ToolErrorConvertible` error if execution fails. Other errors reach the client
     ///   with the generic code `internal.unhandled`.
-    func handle(_ descriptor: Descriptor, arguments: [String: Value]?) async throws -> CallTool.Result
+    func handle(_ descriptor: Descriptor, arguments: [String: Value]?) async throws -> ToolResult
 }

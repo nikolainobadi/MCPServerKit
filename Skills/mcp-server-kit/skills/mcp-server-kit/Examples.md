@@ -52,16 +52,16 @@ extension GreetingToolDescriptor: MCPToolDescriptor {
 struct GreetingToolHandler: ToolHandler {
     typealias Descriptor = GreetingToolDescriptor
 
-    func handle(_ descriptor: GreetingToolDescriptor, arguments: [String: Value]?) async throws -> CallTool.Result {
+    func handle(_ descriptor: GreetingToolDescriptor, arguments: [String: Value]?) async throws -> ToolResult {
         switch descriptor {
         case .greet:
             let name = try requireString(arguments, key: "name")
             let formal = (try? requireBool(arguments, key: "formal")) ?? false
             let greeting = formal ? "Good day, \(name)." : "Hey \(name)!"
-            return .init(content: [.text(greeting)])
+            return .text(greeting)
         case .farewell:
             let name = try requireString(arguments, key: "name")
-            return .init(content: [.text("Goodbye, \(name)!")])
+            return .text("Goodbye, \(name)!")
         }
     }
 }

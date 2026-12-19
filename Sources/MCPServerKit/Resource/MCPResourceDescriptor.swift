@@ -23,7 +23,8 @@ public protocol MCPResourceDescriptor: CaseIterable, Sendable {
 
 // MARK: - Default Implementations
 public extension MCPResourceDescriptor {
-    var toolResultContent: Tool.Content {
+    /// Tool result content that refers to this resource by URI and MIME type, with empty text.
+    var toolResultContent: ToolResult.Content {
         return .resource(.text("", uri: uri, mimeType: mimeType))
     }
 
