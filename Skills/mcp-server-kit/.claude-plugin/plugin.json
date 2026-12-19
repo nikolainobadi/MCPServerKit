@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "mcp-server-kit",
   "description": "MCPServerKit Swift API reference for building MCP servers: LocalMCPServer, feature modules and capabilities, tool descriptors and handlers, schemas, tool errors, resources, and prompts.",
   "author": { "name": "Nikolai Nobadi" }
