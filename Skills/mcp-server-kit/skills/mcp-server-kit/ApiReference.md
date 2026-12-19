@@ -38,12 +38,28 @@ Enum protocol. Each case represents a tool.
 public protocol MCPToolDescriptor: CaseIterable, Sendable {
     var name: String { get }
     var description: String? { get }
-    var inputSchema: Value { get }
-    var annotations: Tool.Annotations { get }
+    var inputSchema: Schema { get }
+    var annotations: ToolAnnotations { get }
 }
 ```
 
 MCPServerKit builds the MCP `Tool` and resolves tool names from these cases internally; conformers implement only the four properties.
+
+## ToolAnnotations
+
+```swift
+public struct ToolAnnotations: Sendable, Equatable {
+    public let title: String?
+    public let readOnlyHint: Bool?
+    public let destructiveHint: Bool?
+    public let idempotentHint: Bool?
+    public let openWorldHint: Bool?
+
+    public init(title: String? = nil, readOnlyHint: Bool? = nil, destructiveHint: Bool? = nil, idempotentHint: Bool? = nil, openWorldHint: Bool? = nil)
+}
+```
+
+A `nil` hint is not sent, so the client assumes the MCP default: `readOnlyHint` false, `destructiveHint` true, `idempotentHint` false, `openWorldHint` true. Use `.init()` for a tool with no annotations.
 
 ## ToolHandler
 
@@ -96,7 +112,7 @@ Return `.text(...)` from a handler for a single text, and use the initializer fo
 
 ### Schema.object
 
-Builds a JSON Schema object from properties with required/optional markers:
+`Schema` is the type of `inputSchema`. `Schema.object(_:)` returns a `Schema` built from properties with required/optional markers:
 
 ```swift
 Schema.object([
@@ -132,7 +148,7 @@ public enum RequiredSchema {
 
 ```swift
 public protocol SchemaDerivable {
-    static func schema() -> Value
+    static func schema() -> Schema
 }
 
 public protocol SchemaObjectDerivable {
@@ -140,7 +156,7 @@ public protocol SchemaObjectDerivable {
 }
 ```
 
-Conform to `SchemaDerivable` on argument structs and implement `static func schema() -> Value` explicitly; conformance does not synthesize a schema from stored properties. Use the result as `inputSchema`. `SchemaObjectDerivable` likewise requires an explicit `objectSchema()` implementation.
+Conform to `SchemaDerivable` on argument structs and implement `static func schema() -> Schema` explicitly; conformance does not synthesize a schema from stored properties. Use the result as `inputSchema`. `SchemaObjectDerivable` likewise requires an explicit `objectSchema()` implementation.
 
 For a tool with no arguments, use `Schema.object([:])` to include `type: "object"` and an empty `properties` map. `Schema.RequiredSchema` is nested under `Schema`; `.required` and `.optional` can be inferred in the dictionary passed to `Schema.object`.
 

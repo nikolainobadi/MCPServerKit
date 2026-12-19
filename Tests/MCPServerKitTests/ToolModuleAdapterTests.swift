@@ -64,8 +64,8 @@ extension ToolModuleAdapterTests {
         }
 
         var description: String? { nil }
-        var inputSchema: Value { .object([:]) }
-        var annotations: Tool.Annotations { .init() }
+        var inputSchema: Schema { .object([:]) }
+        var annotations: ToolAnnotations { .init() }
     }
 
     final class MockDelegate: ToolHandler, @unchecked Sendable {

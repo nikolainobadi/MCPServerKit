@@ -6,7 +6,7 @@ struct SchemaTests {
     func `Object schema declares the object type`() throws {
         let sut = makeSUT()
 
-        let schema = try #require(sut.object(["name": .optional(.string(description: nil, nullable: false))]).objectValue)
+        let schema = try #require(sut.object(["name": .optional(.string(description: nil, nullable: false))]).value.objectValue)
 
         #expect(schema["type"] == .string("object"))
     }
@@ -18,7 +18,7 @@ struct SchemaTests {
         let schema = try #require(sut.object([
             "name": .required(.string(description: nil, nullable: false)),
             "nickname": .optional(.string(description: nil, nullable: false))
-        ]).objectValue)
+        ]).value.objectValue)
 
         #expect(schema["required"] == .array([.string("name")]))
     }
@@ -31,7 +31,7 @@ struct SchemaTests {
             "name": .required(.string(description: nil, nullable: false)),
             "age": .required(.int(description: nil, minimum: nil, maximum: nil, nullable: false)),
             "nickname": .optional(.string(description: nil, nullable: false))
-        ]).objectValue)
+        ]).value.objectValue)
 
         let required = try #require(schema["required"]?.arrayValue)
         #expect(Set(required.compactMap(\.stringValue)) == ["name", "age"])
@@ -41,7 +41,7 @@ struct SchemaTests {
     func `Object schema without required properties omits the required list`() throws {
         let sut = makeSUT()
 
-        let schema = try #require(sut.object(["nickname": .optional(.string(description: nil, nullable: false))]).objectValue)
+        let schema = try #require(sut.object(["nickname": .optional(.string(description: nil, nullable: false))]).value.objectValue)
 
         #expect(schema["required"] == nil)
     }
@@ -53,7 +53,7 @@ struct SchemaTests {
         let schema = try #require(sut.object([
             "name": .required(.string(description: nil, nullable: false)),
             "nickname": .optional(.string(description: nil, nullable: false))
-        ]).objectValue)
+        ]).value.objectValue)
 
         let properties = try #require(schema["properties"]?.objectValue)
         #expect(Set(properties.keys) == ["name", "nickname"])
@@ -142,7 +142,7 @@ extension SchemaTests {
 // MARK: - Helpers
 private extension SchemaTests {
     func property(of field: Schema.Field, in sut: Schema.Type) throws -> Value {
-        let schema = try #require(sut.object(["field": .required(field)]).objectValue)
+        let schema = try #require(sut.object(["field": .required(field)]).value.objectValue)
         let properties = try #require(schema["properties"]?.objectValue)
         return try #require(properties["field"])
     }

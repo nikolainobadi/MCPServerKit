@@ -23,7 +23,7 @@ extension GreetingToolDescriptor: MCPToolDescriptor {
         }
     }
 
-    var inputSchema: Value {
+    var inputSchema: Schema {
         switch self {
         case .greet:
             return Schema.object([
@@ -37,7 +37,7 @@ extension GreetingToolDescriptor: MCPToolDescriptor {
         }
     }
 
-    var annotations: Tool.Annotations {
+    var annotations: ToolAnnotations {
         switch self {
         case .greet:
             return .init(title: "Greet User", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false)
@@ -75,7 +75,7 @@ struct AddItemArguments: Codable, SchemaDerivable {
     let count: Int
     let tags: [String]?
 
-    static func schema() -> Value {
+    static func schema() -> Schema {
         Schema.object([
             "title": .required(.string(description: "Item title")),
             "count": .required(.int(description: "Number of items", minimum: 1)),
@@ -85,7 +85,7 @@ struct AddItemArguments: Codable, SchemaDerivable {
 }
 
 // In descriptor:
-var inputSchema: Value {
+var inputSchema: Schema {
     switch self {
     case .addItem: return AddItemArguments.schema()
     }

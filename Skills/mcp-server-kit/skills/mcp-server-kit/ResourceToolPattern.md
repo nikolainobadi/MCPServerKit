@@ -26,14 +26,14 @@ extension {Name}ToolDescriptor: MCPToolDescriptor {
         }
     }
 
-    var inputSchema: Value {
+    var inputSchema: Schema {
         switch self {
         case .{toolCase}:
             return Schema.object([:])
         }
     }
 
-    var annotations: Tool.Annotations {
+    var annotations: ToolAnnotations {
         switch self {
         case .{toolCase}:
             return .init(title: "{Title}", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false)

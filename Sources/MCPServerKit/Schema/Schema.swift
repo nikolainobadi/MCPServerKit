@@ -1,13 +1,24 @@
 import MCP
 
-public enum Schema {
-    public static func object(_ properties: [String: RequiredSchema]) -> Value {
+/// A JSON schema describing a tool's input parameters.
+///
+/// Create values with ``object(_:)``.
+public struct Schema: Sendable, Equatable {
+    let value: Value
+}
+
+// MARK: - Factories
+public extension Schema {
+    /// Creates an object schema.
+    ///
+    /// - Parameter properties: The object's properties by name, each marked as required or optional.
+    static func object(_ properties: [String: RequiredSchema]) -> Schema {
         let unwrappedProperties = properties.mapValues(\.value)
         let requiredKeys = properties
             .filter { $0.value.isRequired }
             .map(\.key)
 
-        return object(unwrappedProperties, required: requiredKeys)
+        return .init(value: object(unwrappedProperties, required: requiredKeys))
     }
 }
 
@@ -24,7 +35,7 @@ extension Schema {
         var value: Value {
             switch self {
             case let .object(properties):
-                return Schema.object(properties)
+                return Schema.object(properties).value
             case let .bool(description):
                 return Schema.bool(description)
             case let .string(description, nullable):
