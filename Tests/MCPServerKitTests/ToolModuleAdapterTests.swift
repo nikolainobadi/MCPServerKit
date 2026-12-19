@@ -83,9 +83,9 @@ extension ToolModuleAdapterTests {
             self.shouldThrow = shouldThrow
         }
 
-        func handle(_ descriptor: StubToolDescriptor, arguments: [String: Value]?) async throws -> ToolResult {
+        func handle(_ descriptor: StubToolDescriptor, arguments: ToolArguments) async throws -> ToolResult {
             receivedDescriptor = descriptor
-            receivedArguments = arguments ?? [:]
+            receivedArguments = arguments.values
 
             if shouldThrow {
                 throw StubError()

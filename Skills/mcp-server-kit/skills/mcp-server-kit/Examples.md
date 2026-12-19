@@ -52,15 +52,15 @@ extension GreetingToolDescriptor: MCPToolDescriptor {
 struct GreetingToolHandler: ToolHandler {
     typealias Descriptor = GreetingToolDescriptor
 
-    func handle(_ descriptor: GreetingToolDescriptor, arguments: [String: Value]?) async throws -> ToolResult {
+    func handle(_ descriptor: GreetingToolDescriptor, arguments: ToolArguments) async throws -> ToolResult {
         switch descriptor {
         case .greet:
-            let name = try requireString(arguments, key: "name")
-            let formal = (try? requireBool(arguments, key: "formal")) ?? false
+            let name = try arguments.requireString("name")
+            let formal = (try? arguments.requireBool("formal")) ?? false
             let greeting = formal ? "Good day, \(name)." : "Hey \(name)!"
             return .text(greeting)
         case .farewell:
-            let name = try requireString(arguments, key: "name")
+            let name = try arguments.requireString("name")
             return .text("Goodbye, \(name)!")
         }
     }
@@ -93,7 +93,7 @@ var inputSchema: Schema {
 
 // In handler:
 case .addItem:
-    let args = try decodeArguments(AddItemArguments.self, from: arguments)
+    let args = try arguments.decode(AddItemArguments.self)
 ```
 
 ## Resource

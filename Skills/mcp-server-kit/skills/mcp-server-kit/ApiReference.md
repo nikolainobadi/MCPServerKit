@@ -66,26 +66,43 @@ A `nil` hint is not sent, so the client assumes the MCP default: `readOnlyHint` 
 ```swift
 public protocol ToolHandler: ToolHandlerHelpers {
     associatedtype Descriptor: MCPToolDescriptor
-    func handle(_ descriptor: Descriptor, arguments: [String: Value]?) async throws -> ToolResult
+    func handle(_ descriptor: Descriptor, arguments: ToolArguments) async throws -> ToolResult
 }
 ```
+
+## ToolArguments
+
+The arguments of a tool call. They are empty if the client sent none.
+
+```swift
+public struct ToolArguments: Sendable {
+    public init()
+    public init(encoding source: some Encodable) throws
+
+    public func contains(_ key: String) -> Bool
+    public func requireString(_ key: String) throws -> String
+    public func optionalString(_ key: String) -> String?
+    public func requireBool(_ key: String) throws -> Bool
+    public func optionalInt(_ key: String) -> Int?
+    public func decode<T: Decodable>(_ type: T.Type) throws -> T
+}
+```
+
+The `require` methods throw `ToolArgumentError.missingOrInvalid` when the argument is absent or has the wrong type. The `optional` methods return `nil` in both cases; use `contains`, which is true even for an explicit null, to tell them apart. `optionalInt` accepts whole numbers sent as decimals, such as `3.0`, and returns `nil` for numbers that don't fit in `Int`.
+
+`decode` wraps decoding failures in `ToolArgumentError.decodingError`. It uses `Decodable`; it does not validate against `inputSchema`. Enforce constraints such as numeric bounds in your argument type or domain layer.
+
+In handler tests, build arguments with `try ToolArguments(encoding: ["name": "Ada"])` or from any `Encodable` type that encodes to a JSON object; anything else throws.
 
 ## ToolHandlerHelpers
 
 Available on all `ToolHandler` conformers:
 
 ```swift
-func requireString(_ arguments: [String: Value]?, key: String) throws -> String
-func optionalString(_ arguments: [String: Value]?, key: String) -> String?
-func requireBool(_ arguments: [String: Value]?, key: String) throws -> Bool
-func intValue(from value: Value?) -> Int?
-func decodeArguments<T: Decodable>(_ type: T.Type, from arguments: [String: Value]?) throws -> T
 func encodePayload<T: Encodable>(_ payload: T, formatting: PayloadFormatting = .compact) -> String
 ```
 
 `PayloadFormatting`: `.compact` or `.prettyPrinted`. Both sort JSON keys. Encoding failure returns `{"message":"Failed to encode payload"}` rather than throwing or setting a tool result's `isError` flag.
-
-`decodeArguments` treats `nil` as an empty object and wraps decoding failures in `ToolArgumentError.decodingError`. It uses `Decodable`; it does not validate against `inputSchema`. Enforce constraints such as numeric bounds in your argument type or domain layer.
 
 ## ToolResult
 
@@ -299,7 +316,7 @@ public enum ToolArgumentError: Error {
 }
 ```
 
-Thrown automatically by `requireString`, `requireBool`, `decodeArguments`. It conforms to `ToolErrorConvertible` and produces code `tool.argument_invalid` with tool and argument context.
+Thrown by the `requireString`, `requireBool`, and `decode` methods of `ToolArguments`. It conforms to `ToolErrorConvertible` and produces code `tool.argument_invalid` with tool and argument context.
 
 ## Registration Constraints
 

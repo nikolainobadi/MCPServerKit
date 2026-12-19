@@ -25,7 +25,7 @@ extension ToolModuleAdapter: ToolModule {
     func handle(_ params: CallTool.Parameters) async throws -> CallTool.Result {
         let descriptor = resolveDescriptor(from: params)
         
-        return try await handler.handle(descriptor, arguments: params.arguments).mcpResult
+        return try await handler.handle(descriptor, arguments: .init(values: params.arguments)).mcpResult
     }
 }
 

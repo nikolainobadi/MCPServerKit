@@ -60,13 +60,13 @@ extension FeatureModuleTests {
     }
 
     struct StubReadHandler: ToolHandler {
-        func handle(_ descriptor: ReadDescriptor, arguments: [String: Value]?) async throws -> ToolResult {
+        func handle(_ descriptor: ReadDescriptor, arguments: ToolArguments) async throws -> ToolResult {
             return .init(content: [], isError: false)
         }
     }
 
     struct StubWriteHandler: ToolHandler {
-        func handle(_ descriptor: WriteDescriptor, arguments: [String: Value]?) async throws -> ToolResult {
+        func handle(_ descriptor: WriteDescriptor, arguments: ToolArguments) async throws -> ToolResult {
             return .init(content: [], isError: false)
         }
     }

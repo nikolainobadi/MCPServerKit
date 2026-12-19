@@ -58,7 +58,7 @@ struct {Name}ToolHandler {
 extension {Name}ToolHandler: ToolHandler {
     typealias Descriptor = {Name}ToolDescriptor
 
-    func handle(_ descriptor: Descriptor, arguments: [String: Value]?) async throws -> ToolResult {
+    func handle(_ descriptor: Descriptor, arguments: ToolArguments) async throws -> ToolResult {
         switch descriptor {
         case .{toolCase}:
             let result = try provider.provide{Name}()
