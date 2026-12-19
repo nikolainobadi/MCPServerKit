@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 /// A JSON schema describing a tool's input parameters.
 ///

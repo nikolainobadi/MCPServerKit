@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 extension ResourceContent {
     /// The swift-sdk representation of this content.

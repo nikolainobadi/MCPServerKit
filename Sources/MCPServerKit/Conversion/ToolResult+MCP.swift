@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 extension ToolResult {
     /// The swift-sdk representation of this result.

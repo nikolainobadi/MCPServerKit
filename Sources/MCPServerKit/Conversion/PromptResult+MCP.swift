@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 extension PromptResult {
     /// The swift-sdk representation of this result.

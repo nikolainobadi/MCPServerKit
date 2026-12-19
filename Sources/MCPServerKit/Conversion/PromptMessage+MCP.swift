@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 extension PromptMessage {
     /// The swift-sdk representation of this message.

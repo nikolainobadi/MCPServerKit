@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 extension ToolAnnotations {
     /// The swift-sdk representation of these annotations.

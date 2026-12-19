@@ -1,4 +1,5 @@
 import Testing
+import MCP
 @testable import MCPServerKit
 
 struct MCPPromptDescriptorTests {

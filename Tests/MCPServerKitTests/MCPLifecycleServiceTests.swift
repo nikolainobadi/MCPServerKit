@@ -1,6 +1,7 @@
 import Testing
 import Logging
 import Foundation
+import MCP
 @testable import MCPServerKit
 
 struct MCPLifecycleServiceTests {

@@ -297,7 +297,7 @@ func withDetails(_ details: [String: String], message: String? = nil) -> Context
 
 ### ToolErrorConvertible
 
-Errors escaping a tool boundary should conform. The registrar converts them to JSON text containing `code`, `message`, and optional `details`, with `isError: true`. Translate errors from dependencies before they escape the handler: any other error is logged and returned the same way with the generic code `internal.unhandled`, and its description as the message. Preserve `CancellationError` and `MCPError` when translating dependency errors: they are rethrown to the SDK, so a cancelled request gets no response and an `MCPError` becomes a JSON-RPC error.
+Errors escaping a tool boundary should conform. The registrar converts them to JSON text containing `code`, `message`, and optional `details`, with `isError: true`. Translate errors from dependencies before they escape the handler: any other error is logged and returned the same way with the generic code `internal.unhandled`, and its description as the message. Preserve `CancellationError` when translating dependency errors: it is rethrown, so a cancelled request gets no response. The SDK's `MCPError` is also rethrown and becomes a JSON-RPC error, but the kit does not expose that type; use `ToolError` for your own failures.
 
 ```swift
 public protocol ToolErrorConvertible: Error {
@@ -323,3 +323,45 @@ Thrown by the `requireString`, `requireBool`, and `decode` methods of `ToolArgum
 Tool names, resource URIs, and prompt names must each be unique across all registered features and capabilities. Duplicate identifiers trigger a precondition failure during registration. Keep each module's declared identifiers consistent with its descriptor cases.
 
 Through the server registrars, an unknown tool returns `isError: true` with code `tool.unknown`; an unknown resource URI returns empty contents; an unknown prompt name returns no description and an empty message list.
+
+## Migrating from 0.1
+
+`import MCPServerKit` no longer re-exports swift-sdk, and no public signature uses an SDK type. Remove `import MCP` from code that only used it for the types below.
+
+### Changed signatures
+
+| 0.1 | Now |
+|-----|-----|
+| `MCPToolDescriptor.inputSchema: Value` | `inputSchema: Schema` |
+| `MCPToolDescriptor.annotations: Tool.Annotations` | `annotations: ToolAnnotations` |
+| `ToolHandler.handle(_:arguments: [String: Value]?) -> CallTool.Result` | `handle(_:arguments: ToolArguments) -> ToolResult` |
+| `Schema.object(_:) -> Value` | `Schema.object(_:) -> Schema` |
+| `SchemaDerivable.schema() -> Value` | `schema() -> Schema` |
+| `MCPResourceDescriptor.toolResultContent: Tool.Content` | `toolResultContent: ToolResult.Content` |
+| `ResourceModule.read(_:) -> [Resource.Content]` | `read(_:) -> [ResourceContent]` |
+| `MCPPromptDescriptor.arguments: [Prompt.Argument]` | `arguments: [PromptArgument]` |
+| `PromptModule.prompt(_:arguments:) -> GetPrompt.Result` | `prompt(_:arguments:) -> PromptResult` |
+
+### Argument helpers
+
+These moved from `ToolHandlerHelpers` to `ToolArguments`. `encodePayload(_:formatting:)` is unchanged.
+
+| 0.1 | Now |
+|-----|-----|
+| `requireString(arguments, key: "name")` | `arguments.requireString("name")` |
+| `optionalString(arguments, key: "name")` | `arguments.optionalString("name")` |
+| `requireBool(arguments, key: "flag")` | `arguments.requireBool("flag")` |
+| `intValue(from: arguments?["count"])` | `arguments.optionalInt("count")` |
+| `decodeArguments(Args.self, from: arguments)` | `arguments.decode(Args.self)` |
+| `arguments?["name"] != nil` | `arguments.contains("name")` |
+
+### Removed from the public API
+
+| 0.1 | Now |
+|-----|-----|
+| `FeatureCapability.tool`, `ToolModule` | Internal. Implement `ToolHandler` and pass it to `FeatureCapability`. |
+| `MCPResourceDescriptor.resource`, `ResourceModule.resources` | Internal. Use the descriptor's own properties and `allCases`. |
+| `ResourceModule.readContent(for:)`, `resolveResource(from:)` | Use the descriptor's `init?(uri:)`, then `read(_:)`. |
+| `MCPPromptDescriptor.prompt`, `PromptModule.prompts` | Internal. Use the descriptor's own properties and `allCases`. |
+| `PromptModule.getPrompt(name:arguments:)`, `resolvePrompt(from:)` | Use the descriptor's `init?(name:)`, then `prompt(_:arguments:)`. |
+| Re-exported SDK types, including `MCPError` | Use the kit's types, and `ToolError` for failures. |

@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 /// Central registrar responsible for MCP prompt wiring.
 ///

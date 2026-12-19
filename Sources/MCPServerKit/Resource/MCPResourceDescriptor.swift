@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 /// A protocol representing enum-based MCP resource metadata.
 ///

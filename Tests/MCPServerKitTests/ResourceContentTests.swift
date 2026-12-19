@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import MCP
 @testable import MCPServerKit
 
 struct ResourceContentTests {

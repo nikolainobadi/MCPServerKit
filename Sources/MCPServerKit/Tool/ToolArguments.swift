@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 import Foundation
 
 /// The arguments a client sent with a tool call.

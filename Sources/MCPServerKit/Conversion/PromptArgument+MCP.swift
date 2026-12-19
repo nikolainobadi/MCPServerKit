@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 extension PromptArgument {
     /// The swift-sdk representation of this argument.

@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 import ServiceLifecycle
 
 struct MCPLifecycleService: Service {

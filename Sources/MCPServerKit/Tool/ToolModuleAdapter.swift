@@ -1,4 +1,4 @@
-import MCP
+internal import MCP
 
 /// A concrete `ToolModule` that wraps a `ToolHandler`.
 ///

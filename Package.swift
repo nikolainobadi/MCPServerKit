@@ -27,7 +27,10 @@ let package = Package(
         ),
         .testTarget(
             name: "MCPServerKitTests",
-            dependencies: ["MCPServerKit"]
+            dependencies: [
+                "MCPServerKit",
+                .product(name: "MCP", package: "swift-sdk"),
+            ]
         ),
     ]
 )
