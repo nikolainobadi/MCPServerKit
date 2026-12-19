@@ -2,17 +2,11 @@ import MCP
 
 /// A protocol representing a logical group of MCP prompts.
 ///
-/// Conforming types declare the prompts they own and handle prompt retrieval.
-/// Prompt registration and routing are handled by `PromptRegistrar`.
-///
-/// The associated `PromptType` enum describes the prompts this module owns.
-/// Default implementations derive the `prompts` array and provide a `resolvePrompt` helper.
+/// Conforming types build the results for the prompts described by their `PromptType` enum.
+/// Every case of that enum is registered as a prompt, and requests are routed to the module by name.
 public protocol PromptModule: Sendable {
     /// The enum type describing the prompts owned by this module.
     associatedtype PromptType: MCPPromptDescriptor
-
-    /// The prompts owned by this module.
-    var prompts: [Prompt] { get }
 
     /// Returns the prompt result for a resolved prompt.
     ///
@@ -20,22 +14,11 @@ public protocol PromptModule: Sendable {
     ///   - prompt: The resolved prompt descriptor.
     ///   - arguments: Optional arguments passed to the prompt.
     /// - Returns: The prompt result containing description and messages.
-    func prompt(_ prompt: PromptType, arguments: [String: String]?) -> GetPrompt.Result
-
-    /// Returns the prompt result for a given prompt name and arguments.
-    ///
-    /// This method is only invoked when `PromptRegistrar` has determined that
-    /// this module owns the requested prompt based on declared prompt names.
-    ///
-    /// - Parameters:
-    ///   - name: The name of the prompt.
-    ///   - arguments: Optional arguments passed to the prompt.
-    /// - Returns: The prompt result containing description and messages.
-    func getPrompt(name: String, arguments: [String: String]?) -> GetPrompt.Result
+    func prompt(_ prompt: PromptType, arguments: [String: String]?) -> PromptResult
 }
 
-// MARK: - Default Implementations
-public extension PromptModule {
+// MARK: - Registration
+extension PromptModule {
     /// The prompts owned by this module, derived from `PromptType.allCases`.
     var prompts: [Prompt] {
         return PromptType.allCases.map(\.prompt)
@@ -56,8 +39,13 @@ public extension PromptModule {
         return prompt
     }
 
-    /// Default implementation that resolves the name and delegates to `prompt(_:arguments:)`.
-    func getPrompt(name: String, arguments: [String: String]?) -> GetPrompt.Result {
+    /// Resolves the name and delegates to `prompt(_:arguments:)`.
+    ///
+    /// - Parameters:
+    ///   - name: The name of a prompt owned by this module.
+    ///   - arguments: Optional arguments passed to the prompt.
+    /// - Returns: The prompt result containing description and messages.
+    func getPrompt(name: String, arguments: [String: String]?) -> PromptResult {
         let prompt = resolvePrompt(from: name)
         
         return self.prompt(prompt, arguments: arguments)

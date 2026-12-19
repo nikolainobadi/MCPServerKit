@@ -165,7 +165,7 @@ extension ReviewPromptDescriptor: MCPPromptDescriptor {
         }
     }
 
-    var arguments: [Prompt.Argument] {
+    var arguments: [PromptArgument] {
         switch self {
         case .codeReview:
             return [.init(name: "language", description: "Programming language", isRequired: true)]
@@ -178,12 +178,12 @@ extension ReviewPromptDescriptor: MCPPromptDescriptor {
 struct ReviewPromptModule: PromptModule {
     typealias PromptType = ReviewPromptDescriptor
 
-    func prompt(_ prompt: ReviewPromptDescriptor, arguments: [String: String]?) -> GetPrompt.Result {
+    func prompt(_ prompt: ReviewPromptDescriptor, arguments: [String: String]?) -> PromptResult {
         switch prompt {
         case .codeReview:
             let language = arguments?["language"] ?? "Swift"
             return .init(messages: [
-                .user(.text("Review this \(language) code for best practices."))
+                .user("Review this \(language) code for best practices.")
             ], description: "Code review prompt")
         }
     }

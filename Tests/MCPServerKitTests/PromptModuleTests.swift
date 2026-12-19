@@ -26,7 +26,7 @@ struct PromptModuleTests {
 
         let result = sut.getPrompt(name: StubPrompt.codeReview.name, arguments: ["language": language])
 
-        #expect(result.messages == [.user(.text(language))])
+        #expect(result.messages == [.user(language)])
     }
 }
 
@@ -47,12 +47,12 @@ extension PromptModuleTests {
         }
 
         var description: String { name }
-        var arguments: [Prompt.Argument] { [] }
+        var arguments: [PromptArgument] { [] }
     }
 
     struct StubPromptModule: PromptModule {
-        func prompt(_ prompt: StubPrompt, arguments: [String: String]?) -> GetPrompt.Result {
-            let messages: [Prompt.Message] = arguments?["language"].map { [.user(.text($0))] } ?? []
+        func prompt(_ prompt: StubPrompt, arguments: [String: String]?) -> PromptResult {
+            let messages: [PromptMessage] = arguments?["language"].map { [.user($0)] } ?? []
             return .init(messages: messages, description: prompt.name)
         }
     }

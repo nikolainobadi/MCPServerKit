@@ -25,7 +25,7 @@ enum PromptRegistrar {
                 return GetPrompt.Result(messages: [], description: nil)
             }
             
-            return module.getPrompt(name: params.name, arguments: params.arguments)
+            return module.getPrompt(name: params.name, arguments: params.arguments).mcpResult
         }
     }
 }

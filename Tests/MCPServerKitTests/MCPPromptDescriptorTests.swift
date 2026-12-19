@@ -39,7 +39,7 @@ extension MCPPromptDescriptorTests {
         let descriptor = makeSUT().codeReview
 
         let arguments = try #require(descriptor.prompt.arguments)
-        #expect(arguments == descriptor.arguments)
+        #expect(arguments == [.init(name: "language", description: "Programming language", isRequired: true)])
     }
 }
 
@@ -60,7 +60,7 @@ extension MCPPromptDescriptorTests {
         }
 
         var description: String { "Runs \(name)" }
-        var arguments: [Prompt.Argument] { [.init(name: "language", description: "Programming language", isRequired: true)] }
+        var arguments: [PromptArgument] { [.init(name: "language", description: "Programming language", isRequired: true)] }
     }
 }
 

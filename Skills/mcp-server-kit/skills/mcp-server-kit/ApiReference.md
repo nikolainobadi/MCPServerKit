@@ -77,9 +77,6 @@ The labeled 0.12 forms, such as `.text(text:annotations:_meta:)`, are unavailabl
 
 ```swift
 Tool.Content.text(_ text: String, annotations: Annotations? = nil, meta: Metadata? = nil)                    // tool results
-Prompt.Message.user(.text("..."))                                                                            // prompt messages
-GetPrompt.Result(messages: [Prompt.Message], description: String? = nil, meta: Metadata? = nil)              // prompt results
-Prompt.Argument(name: String, title: String? = nil, description: String? = nil, isRequired: Bool = false)    // prompt arguments
 ```
 
 ## Schema API
@@ -183,24 +180,48 @@ Enum protocol. Each case represents a prompt.
 public protocol MCPPromptDescriptor: CaseIterable, Sendable {
     var name: String { get }
     var description: String { get }
-    var arguments: [Prompt.Argument] { get }
+    var arguments: [PromptArgument] { get }
 }
 ```
 
-Default implementations: `prompt` property, `init?(name:)` lookup.
+Default implementation: `init?(name:)` lookup.
 
 ## PromptModule
 
 ```swift
 public protocol PromptModule: Sendable {
     associatedtype PromptType: MCPPromptDescriptor
-    var prompts: [Prompt] { get }  // default: derived from PromptType.allCases
-    func prompt(_ prompt: PromptType, arguments: [String: String]?) -> GetPrompt.Result
-    func getPrompt(name: String, arguments: [String: String]?) -> GetPrompt.Result  // default: resolves name then calls prompt(_:arguments:)
+    func prompt(_ prompt: PromptType, arguments: [String: String]?) -> PromptResult
 }
 ```
 
-Only `prompt(_:arguments:)` needs implementation. The default `getPrompt(name:arguments:)` and `resolvePrompt(from:)` require a name owned by the module and call `fatalError` for an unknown name. For untrusted input, first use the failable descriptor `init?(name:)`. Prompt arguments arrive as plain strings, matching the MCP SDK's `GetPrompt.Parameters`. Build messages with `.user(.text("..."))` / `.assistant(.text("..."))`.
+`prompt(_:arguments:)` is the only method to implement. Every `PromptType` case is registered as a prompt, and the registrar routes each request by name. To look up a prompt by name yourself, use the failable descriptor `init?(name:)` and then call `prompt(_:arguments:)`. Prompt arguments arrive as plain strings.
+
+## PromptArgument, PromptMessage, PromptResult
+
+```swift
+public struct PromptArgument: Sendable, Equatable {
+    public let name: String
+    public let description: String?
+    public let isRequired: Bool
+
+    public init(name: String, description: String? = nil, isRequired: Bool = false)
+}
+
+public struct PromptMessage: Sendable, Equatable {
+    public let text: String
+
+    public static func user(_ text: String) -> PromptMessage
+    public static func assistant(_ text: String) -> PromptMessage
+}
+
+public struct PromptResult: Sendable, Equatable {
+    public let messages: [PromptMessage]
+    public let description: String?
+
+    public init(messages: [PromptMessage], description: String? = nil)
+}
+```
 
 ## Error Handling
 
@@ -255,4 +276,4 @@ Thrown automatically by `requireString`, `requireBool`, `decodeArguments`. It co
 
 Tool names, resource URIs, and prompt names must each be unique across all registered features and capabilities. Duplicate identifiers trigger a precondition failure during registration. Keep each module's declared identifiers consistent with its descriptor cases.
 
-Through the server registrars, an unknown tool returns `isError: true` with code `tool.unknown`; an unknown resource URI returns empty contents; an unknown prompt name returns no description and an empty message list. These routing results differ from calling the module's default lookup helpers directly.
+Through the server registrars, an unknown tool returns `isError: true` with code `tool.unknown`; an unknown resource URI returns empty contents; an unknown prompt name returns no description and an empty message list.

@@ -91,11 +91,11 @@ extension FeatureModuleTests {
 
         var name: String { "review_item" }
         var description: String { "Review" }
-        var arguments: [Prompt.Argument] { [] }
+        var arguments: [PromptArgument] { [] }
     }
 
     struct StubPromptModule: PromptModule {
-        func prompt(_ prompt: ReviewPrompt, arguments: [String: String]?) -> GetPrompt.Result {
+        func prompt(_ prompt: ReviewPrompt, arguments: [String: String]?) -> PromptResult {
             return .init(messages: [], description: nil)
         }
     }

@@ -15,16 +15,11 @@ public protocol MCPPromptDescriptor: CaseIterable, Sendable {
     var description: String { get }
 
     /// The arguments accepted by this prompt.
-    var arguments: [Prompt.Argument] { get }
+    var arguments: [PromptArgument] { get }
 }
 
 // MARK: - Default Implementations
 public extension MCPPromptDescriptor {
-    /// Constructs an MCP `Prompt` from this descriptor's metadata.
-    var prompt: Prompt {
-        return .init(name: name, description: description, arguments: arguments)
-    }
-
     /// Initializes a descriptor by looking up a prompt name among all cases.
     ///
     /// - Parameter name: The prompt name to match.
@@ -35,5 +30,13 @@ public extension MCPPromptDescriptor {
         }
         
         self = match
+    }
+}
+
+// MARK: - Registration
+extension MCPPromptDescriptor {
+    /// Constructs an MCP `Prompt` from this descriptor's metadata.
+    var prompt: Prompt {
+        return .init(name: name, description: description, arguments: arguments.map(\.mcpArgument))
     }
 }
